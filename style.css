@@ -11,7 +11,7 @@
 }
 
 .bg-sec {
-    background-color: #f5f7fa;
+    background-image: linear-gradient(#cfd8e8, #b3c6e6, #85aae6, #5f94e8, #4987eb, #2c64bf, #cfd8e8, #cfd8e8, #cfd8e8, #2c64bf);
     font-family: "Roboto";
 }
 
@@ -52,4 +52,3 @@
     font-weight: 600;
     border-width: 2px;
 }
-
