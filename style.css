@@ -35,3 +35,21 @@
     border-radius: 10px;
     background-color: #ffffff;
 }
+
+/* div {
+    background-color: #f5f7fa;
+
+} */
+
+.head-bot {
+    font-weight: 700;
+    color: #183b56;
+}
+
+.button-bot {
+    color: #ff9f00;
+    border-color: #ff9f00;
+    font-weight: 600;
+    border-width: 2px;
+}
+
