@@ -1,0 +1,37 @@
+@import url('https://fonts.googleapis.com/css2?family=Bree+Serif&family=Caveat:wght@400;700&family=Lobster&family=Monoton&family=Open+Sans:ital,wght@0,400;0,700;1,400;1,700&family=Playfair+Display+SC:ital,wght@0,400;0,700;1,700&family=Playfair+Display:ital,wght@0,400;0,700;1,700&family=Roboto:ital,wght@0,400;0,700;1,400;1,700&family=Source+Sans+Pro:ital,wght@0,400;0,700;1,700&family=Work+Sans:ital,wght@0,400;0,700;1,700&display=swap');
+
+.img-sec {
+    border-radius: 50px;
+    padding: 20px;
+}
+
+.head {
+    color: #183b56;
+    font-weight: 700;
+}
+
+.bg-sec {
+    background-color: #f5f7fa;
+    font-family: "Roboto";
+}
+
+.card-head {
+    color: #183b56;
+    font-weight: 700;
+}
+
+.para {
+    font-size: 22px;
+    font-weight: 500;
+}
+
+.butt {
+    color: #ff9f00;
+    font-weight: 600;
+    font-size: 20px;
+}
+
+.card-sec {
+    border-radius: 10px;
+    background-color: #ffffff;
+}
