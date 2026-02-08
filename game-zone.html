@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameZone | Ultimate Gaming Store</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- CSS VARIABLES (THEMING) --- */
+        :root {
+            --bg-color: #0f1014;
+            --card-bg: #1b1e26;
+            --nav-bg: rgba(15, 16, 20, 0.95);
+            --accent: #00ff88;
+            --accent-hover: #00cc6a;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --border: #333;
+            --danger: #ff4757;
+            --shadow: 0 10px 20px rgba(0,0,0,0.4);
+            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* LIGHT MODE VARIABLES */
+        [data-theme="light"] {
+            --bg-color: #f4f6f8;
+            --card-bg: #ffffff;
+            --nav-bg: rgba(255, 255, 255, 0.95);
+            --accent: #00c853;
+            --accent-hover: #009624;
+            --text-main: #1a1a1a;
+            --text-muted: #666;
+            --border: #e0e0e0;
+            --shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body.no-scroll { overflow: hidden; }
+
+        a { text-decoration: none; color: inherit; transition: 0.3s; }
+        ul { list-style: none; }
+        button, select { cursor: pointer; border: none; font-family: inherit; outline: none; }
+        input { font-family: inherit; outline: none; }
+
+        /* --- HEADER --- */
+        header {
+            background-color: var(--nav-bg);
+            padding: 1rem 5%;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            transition: background-color 0.3s;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex; align-items: center; gap: 10px;
+        }
+
+        .nav-links { display: flex; gap: 2rem; font-weight: 500; }
+        .nav-links a:hover { color: var(--accent); }
+
+        .header-actions { display: flex; align-items: center; gap: 20px; }
+
+        .icon-btn {
+            background: none;
+            color: var(--text-main);
+            font-size: 1.2rem;
+            position: relative;
+            transition: 0.2s;
+        }
+        .icon-btn:hover { color: var(--accent); transform: scale(1.1); }
+
+        .cart-badge {
+            position: absolute;
+            top: -5px; right: -8px;
+            background: var(--danger);
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 50%;
+            font-weight: bold;
+        }
+
+        .user-avatar {
+            width: 35px; height: 35px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: #000; font-weight: bold;
+            display: none; /* Hidden until login */
+        }
+
+        .login-btn {
+            padding: 8px 20px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: transparent;
+            color: var(--text-main);
+            font-size: 0.9rem;
+        }
+        .login-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* --- HERO --- */
+        .hero {
+            height: 50vh;
+            /* Added a fallback background color and fixed the URL */
+            background: linear-gradient(to bottom, rgba(0,0,0,0.6), var(--bg-color)), url('https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1600&q=80');
+            background-color: #111; /* Fallback */
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 1rem;
+            color: #fff;
+            margin-bottom: 2rem;
+        }
+
+        .hero h1 { font-size: 3rem; text-shadow: 0 4px 10px rgba(0,0,0,0.5); margin-bottom: 10px; }
+        .hero p { font-size: 1.2rem; text-shadow: 0 2px 5px rgba(0,0,0,0.5); }
+        
+        /* --- CONTROLS --- */
+        .controls {
+            max-width: 1200px;
+            margin: 0 auto 2rem;
+            padding: 0 1rem;
+            display: flex; flex-wrap: wrap; gap: 1rem;
+            justify-content: space-between; align-items: center;
+        }
+
+        .search-wrapper { flex: 1; min-width: 280px; position: relative; }
+        .search-input {
+            width: 100%; padding: 12px 40px 12px 20px;
+            background: var(--card-bg); border: 1px solid var(--border);
+            color: var(--text-main); border-radius: 25px;
+            transition: 0.3s;
+        }
+        .search-icon { position: absolute; right: 15px; top: 12px; color: var(--text-muted); }
+
+        .filter-group { display: flex; gap: 10px; align-items: center; }
+        
+        .sort-select {
+            padding: 10px 15px;
+            background: var(--card-bg); color: var(--text-main);
+            border: 1px solid var(--border); border-radius: 8px;
+        }
+
+        /* --- PRODUCTS --- */
+        .container { max-width: 1200px; margin: 0 auto 4rem; padding: 0 1rem; }
+        
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 2rem;
+        }
+
+        .product-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            transition: 0.3s; position: relative;
+        }
+        .product-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); border-color: var(--accent); }
+
+        .wishlist-btn {
+            position: absolute; top: 10px; right: 10px;
+            background: rgba(0,0,0,0.6); color: #fff;
+            width: 35px; height: 35px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            z-index: 10; font-size: 1.1rem; transition: 0.2s;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .wishlist-btn:hover { background: var(--danger); border-color: var(--danger); }
+        .wishlist-btn.active { background: var(--danger); border-color: var(--danger); }
+
+        .product-img-box { height: 180px; overflow: hidden; position: relative; cursor: pointer; background: #000; }
+        .product-img-box img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .product-card:hover img { transform: scale(1.1); }
+
+        .badge-platform {
+            position: absolute; bottom: 10px; left: 10px;
+            background: var(--accent); color: #000;
+            padding: 3px 8px; font-size: 0.7rem; font-weight: bold; border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .product-info { padding: 1.5rem; flex: 1; display: flex; flex-direction: column; }
+        .product-cat { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 5px; }
+        .product-title { font-size: 1.1rem; font-weight: 600; margin-bottom: auto; }
+        
+        .price-row {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-top: 15px;
+        }
+        .price { font-size: 1.3rem; font-weight: 700; color: var(--text-main); }
+        
+        .btn-add-mini {
+            width: 40px; height: 40px;
+            border-radius: 8px;
+            background: transparent; border: 1px solid var(--accent);
+            color: var(--accent); display: flex; align-items: center; justify-content: center;
+            transition: 0.2s;
+        }
+        .btn-add-mini:hover { background: var(--accent); color: #000; }
+
+        /* --- SIDEBAR & MODAL --- */
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); z-index: 150;
+            opacity: 0; visibility: hidden; transition: 0.3s;
+        }
+        .overlay.active { opacity: 1; visibility: visible; }
+
+        .sidebar {
+            position: fixed; top: 0; right: -400px;
+            width: 400px; height: 100%;
+            background: var(--card-bg); z-index: 200;
+            transition: 0.3s ease-in-out;
+            border-left: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            padding: 20px;
+        }
+        .sidebar.active { right: 0; }
+        
+        .sidebar-header { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 15px; }
+        .sidebar-content { flex: 1; overflow-y: auto; }
+
+        /* Cart Specifics */
+        .cart-item {
+            display: flex; gap: 15px; margin-bottom: 15px;
+            background: rgba(128,128,128,0.1); padding: 10px; border-radius: 8px;
+        }
+        .cart-img { width: 60px; height: 60px; border-radius: 5px; object-fit: cover; }
+        .qty-box { display: flex; align-items: center; gap: 10px; margin-top: 5px; }
+        .qty-btn { width: 25px; height: 25px; background: var(--border); border-radius: 4px; }
+        
+        .promo-box { display: flex; gap: 10px; margin: 20px 0; }
+        .promo-input { flex: 1; padding: 10px; border: 1px solid var(--border); background: transparent; color: var(--text-main); border-radius: 4px; }
+        .btn-apply { padding: 0 15px; background: var(--border); color: var(--text-main); border-radius: 4px; }
+        
+        .checkout-btn { width: 100%; padding: 15px; background: var(--accent); font-weight: bold; border-radius: 8px; margin-top: 10px; color: #000; }
+
+        /* Product Modal */
+        .modal {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.9);
+            width: 90%; max-width: 800px; background: var(--card-bg);
+            border-radius: 15px; z-index: 250; opacity: 0; visibility: hidden;
+            display: flex; overflow: hidden; border: 1px solid var(--border); transition: 0.3s;
+        }
+        .modal.active { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1); }
+        .modal-img-col { width: 50%; background: #000; display: flex; align-items: center; justify-content: center; }
+        .modal-img-col img { width: 100%; height: 100%; object-fit: cover; }
+        .modal-info-col { width: 50%; padding: 30px; position: relative; }
+        
+        /* Mobile */
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .sidebar { width: 100%; }
+            .modal { flex-direction: column; height: 90vh; overflow-y: auto; }
+            .modal-img-col, .modal-info-col { width: 100%; height: auto; }
+            .modal-img-col { height: 250px; }
+            .controls { flex-direction: column; align-items: stretch; }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+
+    <header>
+        <div class="logo"><i class="fas fa-gamepad"></i> GameZone</div>
+        
+        <nav class="nav-links">
+            <a href="#" onclick="filterByCat('all')">All</a>
+            <a href="#" onclick="filterByCat('Digital Game')">Games</a>
+            <a href="#" onclick="filterByCat('Gear')">Hardware</a>
+            <a href="#" onclick="filterByCat('Merch')">Merch</a>
+        </nav>
+
+        <div class="header-actions">
+            <button class="icon-btn" onclick="toggleTheme()" title="Toggle Theme">
+                <i class="fas fa-moon" id="theme-icon"></i>
+            </button>
+            
+            <button class="icon-btn" onclick="openSidebar('wishlist')" title="Wishlist">
+                <i class="fas fa-heart"></i>
+                <span class="cart-badge" id="wishlist-badge" style="display:none">0</span>
+            </button>
+
+            <button class="icon-btn" onclick="openSidebar('cart')" title="Cart">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="cart-badge" id="cart-badge">0</span>
+            </button>
+
+            <button class="login-btn" id="login-btn" onclick="toggleLogin()">Sign In</button>
+            <div class="user-avatar" id="user-avatar" title="Logged in as Guest">G</div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1>Level Up Your Reality</h1>
+        <p>Premium Games, Next-Gen Consoles & Exclusive Merch</p>
+    </section>
+
+    <div class="controls">
+        <div class="search-wrapper">
+            <input type="text" class="search-input" placeholder="Search products..." id="search-input" onkeyup="handleSearch()">
+            <i class="fas fa-search search-icon"></i>
+        </div>
+        
+        <div class="filter-group">
+            <select class="sort-select" onchange="handleSort(this.value)">
+                <option value="default">Sort By</option>
+                <option value="low-high">Price: Low to High</option>
+                <option value="high-low">Price: High to Low</option>
+                <option value="name">Name (A-Z)</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="product-grid" id="product-grid">
+            </div>
+    </div>
+
+    <div class="overlay" id="overlay" onclick="closeSidebars()"></div>
+
+    <div class="sidebar" id="cart-sidebar">
+        <div class="sidebar-header">
+            <h3><i class="fas fa-shopping-bag"></i> Your Cart</h3>
+            <button onclick="closeSidebars()" class="icon-btn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="sidebar-content" id="cart-items">
+            </div>
+        <div style="border-top: 1px solid var(--border); padding-top: 10px;">
+            <div class="promo-box">
+                <input type="text" id="promo-code" class="promo-input" placeholder="Code (Try GAMEZONE10)">
+                <button class="btn-apply" onclick="applyPromo()">Apply</button>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                <span>Subtotal:</span> <span id="cart-subtotal">$0.00</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; color: var(--accent); margin-bottom:10px;" id="discount-row">
+                <span>Discount:</span> <span>-$0.00</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:1.2rem; font-weight:bold;">
+                <span>Total:</span> <span id="cart-total">$0.00</span>
+            </div>
+            <button class="checkout-btn" onclick="checkout()">Checkout</button>
+        </div>
+    </div>
+
+    <div class="sidebar" id="wishlist-sidebar">
+        <div class="sidebar-header">
+            <h3><i class="fas fa-heart" style="color:var(--danger)"></i> Wishlist</h3>
+            <button onclick="closeSidebars()" class="icon-btn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="sidebar-content" id="wishlist-items">
+            <p style="text-align:center; color:var(--text-muted)">Your wishlist is empty.</p>
+        </div>
+    </div>
+
+    <div class="modal" id="product-modal">
+        <div class="modal-img-col">
+            <img src="" id="modal-img" alt="">
+        </div>
+        <div class="modal-info-col">
+            <button class="icon-btn" onclick="closeSidebars()" style="position:absolute; top:20px; right:20px; font-size:1.5rem;">&times;</button>
+            <span id="modal-platform" style="background:var(--accent); color:#000; padding:2px 8px; font-size:0.8rem; border-radius:4px; font-weight:bold;">PC</span>
+            <h2 id="modal-title" style="font-size:2rem; margin:10px 0;">Title</h2>
+            <h3 id="modal-price" style="color:var(--text-muted); margin-bottom:20px;">$0.00</h3>
+            <p id="modal-desc" style="color:var(--text-muted); margin-bottom:30px;">Desc</p>
+            <button class="checkout-btn" id="modal-add-btn">Add to Cart</button>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA (UPDATED IMAGES) ---
+        const productsData = [
+            { id: 1, name: "Cyber Odyssey 2077", cat: "Digital Game", price: 59.99, img: "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600", platform: "PC/PS5", desc: "A futuristic open world RPG." },
+            { id: 2, name: "Neon Striker Headset", cat: "Gear", price: 89.99, img: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600", platform: "Universal", desc: "7.1 Surround Sound." },
+            { id: 3, name: "Space Marine Controller", cat: "Gear", price: 69.99, img: "https://images.unsplash.com/photo-1592840496011-a689f2d18166?w=600", platform: "Xbox", desc: "Custom grip texture." },
+            { id: 4, name: "Elden Ring: Shadow", cat: "Digital Game", price: 49.99, img: "https://images.unsplash.com/photo-1627844642677-9bfa005272a0?w=600", platform: "PC", desc: "Hardcore RPG action." },
+            { id: 5, name: "Retro Game Boy", cat: "Gear", price: 120.00, img: "https://images.unsplash.com/photo-1596957827828-5c2049c6631c?w=600", platform: "Retro", desc: "Classic handheld renewed." },
+            { id: 6, name: "GameZone Hoodie", cat: "Merch", price: 35.00, img: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=600", platform: "Apparel", desc: "100% Cotton comfort." },
+            { id: 7, name: "Racing Wheel Pro", cat: "Gear", price: 249.99, img: "https://images.unsplash.com/photo-1547394765-185e1e68f34e?w=600", platform: "PC/PS5", desc: "Force feedback wheel." },
+            { id: 8, name: "Strategy Guide Vol.1", cat: "Merch", price: 19.99, img: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=600", platform: "Book", desc: "Master every level." }
+        ];
+
+        // --- STATE ---
+        let cart = JSON.parse(localStorage.getItem('gz_cart')) || [];
+        let wishlist = JSON.parse(localStorage.getItem('gz_wishlist')) || [];
+        let discount = 0;
+        let isLoggedIn = false;
+
+        // --- RENDER ---
+        function render(items = productsData) {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = items.map(p => {
+                const isWished = wishlist.includes(p.id) ? 'active' : '';
+                return `
+                <div class="product-card">
+                    <button class="wishlist-btn ${isWished}" onclick="toggleWishlist(${p.id}, this)">
+                        <i class="fas fa-heart"></i>
+                    </button>
+                    <div class="product-img-box" onclick="openModal(${p.id})">
+                        <img src="${p.img}" alt="${p.name}" onerror="this.src='https://via.placeholder.com/300?text=No+Image'">
+                        <span class="badge-platform">${p.platform}</span>
+                    </div>
+                    <div class="product-info">
+                        <div class="product-cat">${p.cat}</div>
+                        <div class="product-title">${p.name}</div>
+                        <div class="price-row">
+                            <div class="price">$${p.price.toFixed(2)}</div>
+                            <button class="btn-add-mini" onclick="addToCart(${p.id})"><i class="fas fa-plus"></i></button>
+                        </div>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        // --- FILTERS & SEARCH ---
+        function filterByCat(cat) {
+            if(cat === 'all') render(productsData);
+            else render(productsData.filter(p => p.cat === cat));
+        }
+
+        function handleSearch() {
+            const q = document.getElementById('search-input').value.toLowerCase();
+            const filtered = productsData.filter(p => p.name.toLowerCase().includes(q));
+            render(filtered);
+        }
+
+        function handleSort(method) {
+            let sorted = [...productsData];
+            if(method === 'low-high') sorted.sort((a,b) => a.price - b.price);
+            if(method === 'high-low') sorted.sort((a,b) => b.price - a.price);
+            if(method === 'name') sorted.sort((a,b) => a.name.localeCompare(b.name));
+            render(sorted);
+        }
+
+        // --- ACTIONS ---
+        function addToCart(id) {
+            const prod = productsData.find(p => p.id === id);
+            const exist = cart.find(i => i.id === id);
+            if(exist) exist.qty++;
+            else cart.push({...prod, qty: 1});
+            updateCart();
+            openSidebar('cart');
+        }
+
+        function toggleWishlist(id, btn) {
+            if(wishlist.includes(id)) {
+                wishlist = wishlist.filter(pid => pid !== id);
+                btn.classList.remove('active');
+            } else {
+                wishlist.push(id);
+                btn.classList.add('active');
+            }
+            localStorage.setItem('gz_wishlist', JSON.stringify(wishlist));
+            updateWishlistBadge();
+            renderWishlist(); // update sidebar if open
+        }
+
+        function toggleLogin() {
+            isLoggedIn = !isLoggedIn;
+            const btn = document.getElementById('login-btn');
+            const avatar = document.getElementById('user-avatar');
+            if(isLoggedIn) {
+                btn.style.display = 'none';
+                avatar.style.display = 'flex';
+                alert("Welcome back, Gamer!");
+            } else {
+                btn.style.display = 'block';
+                avatar.style.display = 'none';
+            }
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('theme-icon');
+            if(body.getAttribute('data-theme') === 'dark') {
+                body.setAttribute('data-theme', 'light');
+                icon.classList.replace('fa-moon', 'fa-sun');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                icon.classList.replace('fa-sun', 'fa-moon');
+            }
+        }
+
+        // --- UPDATES ---
+        function updateCart() {
+            localStorage.setItem('gz_cart', JSON.stringify(cart));
+            document.getElementById('cart-badge').innerText = cart.reduce((a,b) => a+b.qty, 0);
+            
+            const cartHtml = cart.map(item => `
+                <div class="cart-item">
+                    <img src="${item.img}" class="cart-img">
+                    <div style="flex:1">
+                        <h4>${item.name}</h4>
+                        <div class="qty-box">
+                            <button class="qty-btn" onclick="qty(${item.id}, -1)">-</button>
+                            <span>${item.qty}</span>
+                            <button class="qty-btn" onclick="qty(${item.id}, 1)">+</button>
+                        </div>
+                    </div>
+                    <div>$${(item.price * item.qty).toFixed(2)}</div>
+                </div>
+            `).join('');
+
+            document.getElementById('cart-items').innerHTML = cart.length ? cartHtml : '<p style="text-align:center;color:#666">Cart Empty</p>';
+            
+            // Calc Totals
+            const sub = cart.reduce((a,b) => a + (b.price * b.qty), 0);
+            const discAmt = sub * discount;
+            const total = sub - discAmt;
+            
+            document.getElementById('cart-subtotal').innerText = '$' + sub.toFixed(2);
+            document.getElementById('discount-row').children[1].innerText = '-$' + discAmt.toFixed(2);
+            document.getElementById('cart-total').innerText = '$' + total.toFixed(2);
+        }
+
+        function qty(id, delta) {
+            const item = cart.find(i => i.id === id);
+            if(!item) return;
+            item.qty += delta;
+            if(item.qty < 1) cart = cart.filter(i => i.id !== id);
+            updateCart();
+        }
+
+        function updateWishlistBadge() {
+            const badge = document.getElementById('wishlist-badge');
+            badge.innerText = wishlist.length;
+            badge.style.display = wishlist.length > 0 ? 'block' : 'none';
+        }
+
+        function renderWishlist() {
+            const list = document.getElementById('wishlist-items');
+            if(wishlist.length === 0) {
+                list.innerHTML = '<p style="text-align:center;color:#666">No saved items.</p>';
+                return;
+            }
+            const items = productsData.filter(p => wishlist.includes(p.id));
+            list.innerHTML = items.map(p => `
+                <div class="cart-item">
+                    <img src="${p.img}" class="cart-img">
+                    <div style="flex:1">
+                        <h4>${p.name}</h4>
+                        <button style="color:var(--accent); background:none; font-size:0.8rem" onclick="addToCart(${p.id})">Move to Cart</button>
+                    </div>
+                    <button style="color:var(--danger); background:none;" onclick="toggleWishlist(${p.id}, this); renderWishlist();"><i class="fas fa-trash"></i></button>
+                </div>
+            `).join('');
+        }
+
+        function applyPromo() {
+            const code = document.getElementById('promo-code').value.toUpperCase();
+            if(code === 'GAMEZONE10') {
+                discount = 0.10;
+                alert("10% Discount Applied!");
+                updateCart();
+            } else {
+                alert("Invalid Code");
+            }
+        }
+
+        // --- UI TOGGLES ---
+        function openSidebar(type) {
+            document.getElementById('overlay').classList.add('active');
+            if(type === 'cart') document.getElementById('cart-sidebar').classList.add('active');
+            if(type === 'wishlist') {
+                renderWishlist();
+                document.getElementById('wishlist-sidebar').classList.add('active');
+            }
+        }
+
+        function closeSidebars() {
+            document.getElementById('overlay').classList.remove('active');
+            document.getElementById('cart-sidebar').classList.remove('active');
+            document.getElementById('wishlist-sidebar').classList.remove('active');
+            document.getElementById('product-modal').classList.remove('active');
+        }
+
+        function openModal(id) {
+            const p = productsData.find(x => x.id === id);
+            document.getElementById('modal-img').src = p.img;
+            document.getElementById('modal-title').innerText = p.name;
+            document.getElementById('modal-price').innerText = '$' + p.price.toFixed(2);
+            document.getElementById('modal-desc').innerText = p.desc;
+            document.getElementById('modal-platform').innerText = p.platform;
+            
+            document.getElementById('modal-add-btn').onclick = () => {
+                addToCart(p.id);
+                closeSidebars();
+            };
+
+            document.getElementById('overlay').classList.add('active');
+            document.getElementById('product-modal').classList.add('active');
+        }
+
+        function checkout() {
+            if(!cart.length) return alert("Cart is empty");
+            if(!isLoggedIn) return alert("Please Sign In to checkout!");
+            alert("Order placed successfully! Redirecting to payment...");
+            cart = []; updateCart(); closeSidebars();
+        }
+
+        // Init
+        render();
+        updateCart();
+        updateWishlistBadge();
+    </script>
+</body>
+</html>
